@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: #92400e;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: #fffbeb;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px rgba(146, 64, 14, 0.1);
+            border: 1px solid #fde68a;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #fde68a;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(217, 119, 6, 0.4);
+        }
+        
+        button.secondary {
+            background: #92400e;
+        }
+        
+        button.secondary:hover {
+            background: #78350f;
+        }
+        
+        button.danger {
+            background: #ef4444;
+        }
+        
+        button.danger:hover {
+            background: #dc2626;
+        }
+        
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 40px auto;
+            max-width: 600px;
+        }
+        
+        .flashcard {
+            width: 100%;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+        
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(146, 64, 14, 0.15);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 3px solid #f59e0b;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #fef9c3 0%, #fef08a 100%);
+            border: 3px solid #eab308;
+            transform: rotateY(180deg);
+        }
+        
+        .card-label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: #92400e;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card-content {
+            font-size: 1.5rem;
+            color: #78350f;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+        
+        .card-number {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: #b45309;
+        }
+        
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: #b45309;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .progress-info {
+            text-align: center;
+            margin: 20px 0;
+            color: #92400e;
+            font-size: 1.1rem;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #fde68a;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            transition: width 0.3s;
+        }
+        
+        .card-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 15px;
+            background: white;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .card-item-content {
+            flex: 1;
+        }
+        
+        .card-item-front {
+            font-weight: 500;
+            color: #78350f;
+            margin-bottom: 5px;
+        }
+        
+        .card-item-back {
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+        
+        .no-cards {
+            text-align: center;
+            padding: 40px;
+            color: #92400e;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #fde68a;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #d97706;
+        }
+        
+        .stat-label {
+            color: #92400e;
+            font-size: 0.9rem;
+        }
+        
+        .deck-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .deck-item {
+            padding: 15px;
+            background: white;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .deck-item:hover {
+            border-color: #f59e0b;
+            background: #fef3c7;
+        }
+        
+        .deck-item-title {
+            font-weight: 500;
+            color: #78350f;
+        }
+        
+        .deck-item-info {
+            font-size: 0.85rem;
+            color: #b45309;
+        }
+        
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .flashcard {
+                height: 280px;
+            }
+            
+            .card-content {
+                font-size: 1.2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Flashcards</h1>
+            <p class="subtitle">Study smarter with interactive flashcards</p>
+        </header>
+        
+        <!-- Decks List Screen -->
+        <div class="card screen active" id="decksScreen">
+            <h2 style="margin-bottom: 20px; color: #92400e;">Your Decks</h2>
+            
+            <div class="form-group">
+                <label for="newDeckName">Create New Deck</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="newDeckName" placeholder="Deck name">
+                    <button onclick="createDeck()">Create</button>
+                </div>
+            </div>
+            
+            <div class="deck-list" id="deckList">
+                <div class="no-cards">No decks yet. Create your first deck!</div>
+            </div>
+        </div>
+        
+        <!-- Deck Editor Screen -->
+        <div class="card screen" id="editorScreen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #92400e;" id="deckTitle">Deck Name</h2>
+                <button class="secondary" onclick="showDecksList()">← Back</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="cardFront">Front (Question/Term)</label>
+                <textarea id="cardFront" rows="3" placeholder="Enter the front of the card"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="cardBack">Back (Answer/Definition)</label>
+                <textarea id="cardBack" rows="3" placeholder="Enter the back of the card"></textarea>
+            </div>
+            
+            <button onclick="addCard()">Add Card</button>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCards">0</div>
+                    <div class="stat-label">Total Cards</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="newCards">0</div>
+                    <div class="stat-label">New</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reviewCards">0</div>
+                    <div class="stat-label">Review</div>
+                </div>
+            </div>
+            
+            <h3 style="color: #92400e; margin: 20px 0 15px;">Cards in Deck</h3>
+            <div class="card-list" id="cardList">
+                <div class="no-cards">No cards in this deck yet.</div>
+            </div>
+            
+            <button onclick="startStudySession()" style="margin-top: 20px;">Start Study Session</button>
+        </div>
+        
+        <!-- Study Screen -->
+        <div class="card screen" id="studyScreen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h2 style="color: #92400e;" id="studyDeckTitle">Studying</h2>
+                <button class="secondary" onclick="exitStudy()">Exit</button>
+            </div>
+            
+            <div class="progress-info">
+                Card <span id="currentCardNum">1</span> of <span id="studyTotalCards">0</span>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="studyProgress" style="width: 0%"></div>
+            </div>
+            
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="card-face card-front">
+                        <div class="card-label">Question</div>
+                        <div class="card-content" id="frontContent">Loading...</div>
+                        <div class="flip-hint">Click to flip</div>
+                        <div class="card-number" id="cardPosition">1/10</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-label">Answer</div>
+                        <div class="card-content" id="backContent">Loading...</div>
+                        <div class="flip-hint">Click to flip back</div>
+                        <div class="card-number" id="cardPositionBack">1/10</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="danger" onclick="markCard('hard')">Hard</button>
+                <button class="secondary" onclick="markCard('good')">Good</button>
+                <button onclick="markCard('easy')">Easy</button>
+            </div>
+            
+            <div class="progress-info" style="margin-top: 30px;">
+                <span id="studyStats">0 correct • 0 hard • 0 remaining</span>
+            </div>
+        </div>
+        
+        <!-- Session Complete Screen -->
+        <div class="card screen" id="completeScreen">
+            <div style="text-align: center; padding: 40px 20px;">
+                <h2 style="color: #92400e; margin-bottom: 20px;">Session Complete! 🎉</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="sessionTotal">0</div>
+                        <div class="stat-label">Cards Studied</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sessionEasy">0</div>
+                        <div class="stat-label">Easy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sessionHard">0</div>
+                        <div class="stat-label">Hard</div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 30px;">
+                    <button onclick="startStudySession()">Study Again</button>
+                    <button class="secondary" onclick="showDecksList()">All Decks</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let decks = JSON.parse(localStorage.getItem('mimoFlashcards')) || [];
+        let currentDeck = null;
+        let currentCardIndex = 0;
+        let studyCards = [];
+        let studyResults = { easy: 0, good: 0, hard: 0 };
+        
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+        
+        function showDecksList() {
+            showScreen('decksScreen');
+            renderDeckList();
+        }
+        
+        function createDeck() {
+            const name = document.getElementById('newDeckName').value.trim();
+            if (!name) {
+                alert('Please enter a deck name');
+                return;
+            }
+            
+            const deck = {
+                id: Date.now(),
+                name,
+                cards: [],
+                created: new Date().toISOString()
+            };
+            
+            decks.push(deck);
+            saveDecks();
+            document.getElementById('newDeckName').value = '';
+            renderDeckList();
+        }
+        
+        function renderDeckList() {
+            const container = document.getElementById('deckList');
+            
+            if (decks.length === 0) {
+                container.innerHTML = '<div class="no-cards">No decks yet. Create your first deck!</div>';
+                return;
+            }
+            
+            container.innerHTML = decks.map(deck => `
+                <div class="deck-item" onclick="openDeck(${deck.id})">
+                    <div>
+                        <div class="deck-item-title">${escapeHtml(deck.name)}</div>
+                        <div class="deck-item-info">${deck.cards.length} cards</div>
+                    </div>
+                    <button class="danger" onclick="event.stopPropagation(); deleteDeck(${deck.id})">×</button>
+                </div>
+            `).join('');
+        }
+        
+        function deleteDeck(deckId) {
+            if (confirm('Delete this deck and all its cards?')) {
+                decks = decks.filter(d => d.id !== deckId);
+                saveDecks();
+                renderDeckList();
+            }
+        }
+        
+        function openDeck(deckId) {
+            currentDeck = decks.find(d => d.id === deckId);
+            if (!currentDeck) return;
+            
+            document.getElementById('deckTitle').textContent = currentDeck.name;
+            showScreen('editorScreen');
+            updateStats();
+            renderCardList();
+        }
+        
+        function updateStats() {
+            if (!currentDeck) return;
+            
+            const total = currentDeck.cards.length;
+            const newCards = currentDeck.cards.filter(c => !c.reviewed).length;
+            const review = total - newCards;
+            
+            document.getElementById('totalCards').textContent = total;
+            document.getElementById('newCards').textContent = newCards;
+            document.getElementById('reviewCards').textContent = review;
+        }
+        
+        function addCard() {
+            const front = document.getElementById('cardFront').value.trim();
+            const back = document.getElementById('cardBack').value.trim();
+            
+            if (!front || !back) {
+                alert('Please fill in both front and back of the card');
+                return;
+            }
+            
+            const card = {
+                id: Date.now(),
+                front,
+                back,
+                reviewed: false,
+                ease: 2.5,
+                interval: 0
+            };
+            
+            currentDeck.cards.push(card);
+            saveDecks();
+            
+            document.getElementById('cardFront').value = '';
+            document.getElementById('cardBack').value = '';
+            
+            updateStats();
+            renderCardList();
+        }
+        
+        function renderCardList() {
+            const container = document.getElementById('cardList');
+            
+            if (currentDeck.cards.length === 0) {
+                container.innerHTML = '<div class="no-cards">No cards in this deck yet.</div>';
+                return;
+            }
+            
+            container.innerHTML = currentDeck.cards.map((card, index) => `
+                <div class="card-item">
+                    <div class="card-item-content">
+                        <div class="card-item-front">${escapeHtml(card.front)}</div>
+                        <div class="card-item-back">${escapeHtml(card.back)}</div>
+                    </div>
+                    <button class="danger" onclick="deleteCard(${index})">×</button>
+                </div>
+            `).join('');
+        }
+        
+        function deleteCard(index) {
+            if (confirm('Delete this card?')) {
+                currentDeck.cards.splice(index, 1);
+                saveDecks();
+                updateStats();
+                renderCardList();
+            }
+        }
+        
+        function startStudySession() {
+            if (!currentDeck || currentDeck.cards.length === 0) {
+                alert('Please add cards to study');
+                return;
+            }
+            
+            // Shuffle cards for study
+            studyCards = [...currentDeck.cards].sort(() => Math.random() - 0.5);
+            currentCardIndex = 0;
+            studyResults = { easy: 0, good: 0, hard: 0 };
+            
+            document.getElementById('studyDeckTitle').textContent = `Studying: ${currentDeck.name}`;
+            document.getElementById('studyTotalCards').textContent = studyCards.length;
+            
+            showScreen('studyScreen');
+            loadStudyCard();
+        }
+        
+        function loadStudyCard() {
+            if (currentCardIndex >= studyCards.length) {
+                showSessionComplete();
+                return;
+            }
+            
+            const card = studyCards[currentCardIndex];
+            
+            document.getElementById('frontContent').textContent = card.front;
+            document.getElementById('backContent').textContent = card.back;
+            document.getElementById('currentCardNum').textContent = currentCardIndex + 1;
+            
+            const position = `${currentCardIndex + 1}/${studyCards.length}`;
+            document.getElementById('cardPosition').textContent = position;
+            document.getElementById('cardPositionBack').textContent = position;
+            
+            // Reset card state
+            document.getElementById('flashcard').classList.remove('flipped');
+            
+            // Update progress
+            const progress = ((currentCardIndex) / studyCards.length) * 100;
+            document.getElementById('studyProgress').style.width = `${progress}%`;
+            
+            updateStudyStats();
+        }
+        
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+        
+        function markCard(rating) {
+            const card = studyCards[currentCardIndex];
+            
+            // Update card based on rating
+            card.reviewed = true;
+            
+            switch(rating) {
+                case 'easy':
+                    studyResults.easy++;
+                    card.ease = Math.min(3, card.ease + 0.15);
+                    break;
+                case 'good':
+                    studyResults.good++;
+                    // ease stays the same
+                    break;
+                case 'hard':
+                    studyResults.hard++;
+                    card.ease = Math.max(1.3, card.ease - 0.15);
+                    break;
+            }
+            
+            // Update the card in the deck
+            const deckCardIndex = currentDeck.cards.findIndex(c => c.id === card.id);
+            if (deckCardIndex !== -1) {
+                currentDeck.cards[deckCardIndex] = card;
+            }
+            saveDecks();
+            
+            // Move to next card
+            currentCardIndex++;
+            loadStudyCard();
+        }
+        
+        function updateStudyStats() {
+            const total = studyResults.easy + studyResults.good + studyResults.hard;
+            const remaining = studyCards.length - currentCardIndex;
+            
+            document.getElementById('studyStats').textContent = 
+                `${studyResults.easy + studyResults.good} correct • ${studyResults.hard} hard • ${remaining} remaining`;
+        }
+        
+        function showSessionComplete() {
+            document.getElementById('sessionTotal').textContent = studyCards.length;
+            document.getElementById('sessionEasy').textContent = studyResults.easy + studyResults.good;
+            document.getElementById('sessionHard').textContent = studyResults.hard;
+            
+            showScreen('completeScreen');
+        }
+        
+        function exitStudy() {
+            if (confirm('Exit study session?')) {
+                showScreen('editorScreen');
+                updateStats();
+            }
+        }
+        
+        function saveDecks() {
+            localStorage.setItem('mimoFlashcards', JSON.stringify(decks));
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize
+        renderDeckList();
+    </script>
+</body>
+</html>
